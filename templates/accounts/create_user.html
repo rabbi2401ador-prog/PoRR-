@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}User Registration | PoRR{% endblock %}
+{% block content %}
+<div class="container-fluid px-0" style="max-width:1050px">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <img src="/static/images/idlc-logo.png" alt="IDLC logo" style="width:58px;height:58px;object-fit:contain;border-radius:50%;background:#fff">
+    <div>
+      <div class="small text-uppercase fw-bold" style="color:#d71920;letter-spacing:1.2px">PoRR Administration</div>
+      <h3 class="fw-bold mb-0">User Registration</h3>
+      <div class="small muted">Create an employee account and assign company access.</div>
+    </div>
+  </div>
+  <div class="card content-card p-4 p-lg-5">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger rounded-3">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="row g-3">
+        {% for field in form %}
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {% if field.name == "company" or field.name == "department" or field.name == "role" %}
+              {{ field }}
+            {% else %}
+              {{ field }}
+            {% endif %}
+            {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+      <div id="division-head-note" class="alert alert-info mt-3 d-none">
+        BORG/SORG account will be created first. After registration, assign exactly one BORG/SORG unit from User Management → Assign BORG/SORG.
+      </div>
+      <div class="d-flex justify-content-end gap-2 mt-4">
+        <a href="{% url 'dashboard' %}" class="btn btn-light border rounded-pill px-4">Cancel</a>
+        <button class="btn btn-idlc rounded-pill px-4" type="submit">Create User</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script src="{% static 'js/pages/accounts-create-user.js' %}" data-departments-url="{% url 'departments_for_company' %}"></script>
+{% endblock %}

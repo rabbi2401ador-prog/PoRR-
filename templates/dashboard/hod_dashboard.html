@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}HoD Dashboard | PoRR{% endblock %}
+{% block content %}
+<div class="mb-3"><div class="small text-uppercase fw-bold" style="color:#d71920">MANAGEMENT OVERVIEW</div><h2 class="fw-bold">Policy Risk Register – Company Summary</h2><p class="text-secondary">Dashboard and summary access only. Document-level details are not available to HoD accounts.</p></div>
+<div class="row g-3">{% for item in company_summaries %}<div class="col-lg-6"><div class="card p-4 h-100"><h5 class="fw-bold">{{ item.company.name }}</h5><div class="row mt-2"><div class="col-4"><div class="fs-3 fw-bold">{{ item.total }}</div><small class="text-secondary">Total</small></div><div class="col-4"><div class="fs-3 fw-bold text-success">{{ item.valid }}</div><small class="text-secondary">Valid</small></div><div class="col-4"><div class="fs-3 fw-bold text-danger">{{ item.expired }}</div><small class="text-secondary">Expired</small></div><div class="col-4"><div class="fs-3 fw-bold">{{ item.na }}</div><small class="text-secondary">N/A</small></div></div></div></div>{% endfor %}</div>
+{% endblock %}

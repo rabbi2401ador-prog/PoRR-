@@ -1,0 +1,138 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}PoRR – Policy Risk Register{% endblock %}</title>
+  <!-- Served locally (no third-party requests; required by the Content Security Policy). -->
+  <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/inter/inter.css' %}" rel="stylesheet">
+  <script src="{% static 'js/common.js' %}" defer></script>
+  <style>
+    :root {
+      --idlc-red:#ed1c24; --ink:#202938; --muted:#697586;
+      --canvas:#f5f7fb; --line:#e7ebf2; --navy:#26354d;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--canvas); color:var(--ink); font-family:Inter,Segoe UI,Arial,sans-serif; }
+    .navbar { background:rgba(255,255,255,.92); border-bottom:1px solid var(--line); box-shadow:0 3px 18px rgba(27,39,58,.04); }
+    .navbar-brand { color:var(--ink)!important; font-weight:800; letter-spacing:.2px; }
+    .brand-logo { width:42px; height:42px; object-fit:contain; border-radius:50%; background:#fff; margin-right:10px; }
+    .user-pill { display:flex; align-items:center; gap:10px; padding:6px 10px; border:1px solid var(--line); border-radius:999px; background:#fff; }
+    .avatar { width:32px; height:32px; display:grid; place-items:center; border-radius:50%; background:#fff0f0; color:var(--idlc-red); font-weight:800; }
+    .sidebar { background:#fff; min-height:calc(100vh - 66px); border-right:1px solid var(--line); }
+    .sidebar a { color:#475467; text-decoration:none; display:flex; gap:10px; align-items:center; padding:11px 13px; border-radius:10px; margin:3px 0; transition:all .18s ease; font-size:13px; font-weight:600; }
+    .sidebar a:hover { background:#fff1f1; color:#c9151c; transform:translateX(2px); }
+    .content-card { border:1px solid rgba(231,235,242,.9); border-radius:16px; box-shadow:0 8px 28px rgba(25,42,70,.055); background:#fff; }
+    .muted { color:var(--muted); }
+    .btn-idlc { background:var(--idlc-red); border-color:var(--idlc-red); color:#fff; font-weight:700; border-radius:10px; }
+    .btn-idlc:hover { background:#d5161e; border-color:#d5161e; color:#fff; box-shadow:0 6px 16px rgba(237,28,36,.2); }
+    .form-control,.form-select { border-color:#dfe4ec; border-radius:10px; min-height:44px; }
+    .form-control:focus,.form-select:focus { border-color:#f28b90; box-shadow:0 0 0 .2rem rgba(237,28,36,.09); }
+    .page-wrap { min-height:calc(100vh - 66px); }
+    .approval-count-circle {
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      flex:0 0 29px;
+      width:29px;
+      height:29px;
+      margin-left:auto;
+      border-radius:50%;
+      background:linear-gradient(145deg,#f0444b 0%,#c8101a 100%);
+      color:#fff;
+      font-size:13px;
+      font-weight:800;
+      line-height:1;
+      font-variant-numeric:tabular-nums;
+      border:2px solid #fff;
+      box-shadow:0 2px 8px rgba(200,16,26,.28), 0 0 0 1px rgba(200,16,26,.12);
+      transition:transform .18s ease, box-shadow .18s ease;
+    }
+    .sidebar a:hover .approval-count-circle {
+      transform:scale(1.1);
+      box-shadow:0 4px 12px rgba(200,16,26,.36), 0 0 0 2px rgba(200,16,26,.10);
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+<nav class="navbar navbar-expand px-3 px-lg-4 py-2">
+  <a class="navbar-brand d-flex align-items-center" href="{% if request.user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}">
+    <img class="brand-logo" src="/static/images/idlc-logo.png" alt="IDLC logo">
+    <span>PoRR <small class="d-block muted fw-normal" style="font-size:10px;letter-spacing:.5px">POLICY RISK REGISTER</small></span>
+  </a>
+  {% if request.user.is_authenticated %}
+  <div class="ms-auto d-flex align-items-center gap-3">
+    <div class="user-pill">
+      <div class="avatar">{{ request.user.first_name|default:request.user.cif_number|slice:":1"|upper }}</div>
+      <div class="d-none d-sm-block">
+        <div class="small fw-bold">{{ request.user.get_full_name|default:request.user.cif_number }}</div>
+        <div class="muted" style="font-size:10px">{{ request.user.get_role_display }}</div>
+      </div>
+    </div>
+    <a class="btn btn-sm btn-outline-secondary rounded-pill px-3" href="{% url 'change_password' %}">Change Password</a>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary rounded-pill px-3">Logout</button></form>
+  </div>
+  {% endif %}
+</nav>
+<div class="container-fluid">
+  <div class="row">
+    {% if request.user.is_authenticated %}
+    <aside class="col-md-2 sidebar p-3">
+      <div class="small text-uppercase muted fw-bold mb-2 px-2" style="letter-spacing:1px">Workspace</div>
+      <a href="{% url 'dashboard' %}"><span>▦</span> Dashboard</a>
+      {% if request.user.role != "HOD" %}
+      <a href="{% url 'report_download' %}"><span>⇩</span> Report Download</a>
+      {% endif %}
+      <a href="{% url 'document_list' %}"><span>▤</span> Document Register</a>
+      {% if request.user.role != "HOD" %}<a href="{% url 'unique_document_list' %}"><span>▦</span> Unique Document List</a>{% endif %}
+      {% if request.user.role != "HOD" and request.user.role != "DIVISION_HEAD" %}<a href="{% url 'document_create' %}"><span>＋</span> Add New Document</a>{% endif %}
+      {% if request.user.role == "ADMIN" or request.user.role == "SUPER_ADMIN" %}
+      <a href="{% url 'approval_queue' %}" aria-label="Approval Queue, {{ approval_queue_count }} pending">
+        <span>✓</span> Approval Queue
+        <span class="approval-count-circle" aria-label="{{ approval_queue_count }} pending approvals">{{ approval_queue_count|default:0 }}</span>
+      </a>
+      <a href="{% url 'rejected_documents' %}"><span>×</span> Rejected Documents</a>
+      <a href="{% url 'discontinue_list' %}"><span>⊘</span> Discontinued List</a>
+      <a href="{% url 'create_user' %}"><span>＋</span> User Registration</a>
+      <a href="{% url 'user_list' %}"><span>♙</span> User Management</a>
+      <a href="{% url 'role_permission_settings' %}"><span>⚙</span> Role &amp; Permission Management</a>
+      <a href="{% url 'division_list' %}"><span>▦</span> BORG/SORG Management</a>
+      <a href="{% url 'audit_log' %}"><span>☰</span> Audit Log</a>
+      <a href="/admin/"><span>⚙</span> Administration</a>
+      {% endif %}
+      <hr class="my-3">
+      <div class="small muted px-2">Company</div>
+      <div class="small fw-semibold px-2 mb-2">{{ request.user.company.name|default:"System Administration" }}</div>
+      {% if request.user.role == "DIVISION_HEAD" and request.user.division %}
+      <div class="small muted px-2">BORG/SORG</div>
+      <div class="small fw-semibold px-2">{{ request.user.division.name }}</div>
+      {% elif request.user.department %}
+      <div class="small muted px-2">Department</div>
+      <div class="small fw-semibold px-2">{{ request.user.department.name }}</div>
+      {% endif %}
+    </aside>
+    {% endif %}
+    <main class="{% if request.user.is_authenticated %}col-md-10{% else %}col-12{% endif %} p-3 p-lg-4">
+      {% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }} rounded-3">{{ message }}</div>{% endfor %}
+      {% if request.path == "/dashboard/" and porr_notifications %}
+      <section class="content-card p-3 mb-3" aria-label="Expiry notifications">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div class="fw-bold">Document Expiry Notifications <span class="badge text-bg-danger">{{ porr_notification_count }}</span></div>
+        </div>
+        {% for notification in porr_notifications %}
+        <div class="d-flex justify-content-between align-items-start gap-3 border-top py-2">
+          <div class="small"><span class="fw-semibold">{{ notification.document.name }}</span> — {{ notification.message }}</div>
+          <form method="post" action="{% url 'dismiss_expiry_notification' notification.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary" type="submit" aria-label="Dismiss notification">Close</button></form>
+        </div>
+        {% endfor %}
+      </section>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

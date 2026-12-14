@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Sign-in temporarily locked | PoRR{% endblock %}
+{% block extra_head %}
+<style>
+.lock-stage { min-height:calc(100vh - 105px); display:grid; place-items:center; padding:24px 0; }
+.lock-card { width:min(100%,520px); padding:44px 48px; border:1px solid rgba(255,255,255,.8); border-radius:26px; background:rgba(255,255,255,.88); box-shadow:0 22px 70px rgba(37,51,78,.12); text-align:center; }
+.lock-logo { width:84px; height:84px; object-fit:contain; border-radius:50%; background:#fff; padding:5px; box-shadow:0 10px 30px rgba(80,0,0,.12); }
+.eyebrow { color:#d71920; font-size:11px; font-weight:800; letter-spacing:1.7px; text-transform:uppercase; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="lock-stage">
+  <div class="lock-card">
+    <img src="/static/images/idlc-logo.png" class="lock-logo mb-3" alt="IDLC logo">
+    <div class="eyebrow mb-2">Sign-in temporarily locked</div>
+    <h1 class="h4 fw-bold mb-3">Too many failed sign-in attempts</h1>
+    <p class="text-muted mb-4">
+      For your security, sign-in for this CIF number has been paused after repeated
+      incorrect passwords. Please wait 15 minutes and try again, or contact the
+      PoRR Desk to unlock your account.
+    </p>
+    <a href="{% url 'login' %}" class="btn btn-outline-secondary">Back to sign in</a>
+  </div>
+</div>
+{% endblock %}

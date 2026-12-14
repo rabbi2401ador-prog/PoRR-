@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Approval Queue | PoRR{% endblock %}
+{% block content %}
+<div class="mb-4"><div class="small text-uppercase fw-bold mb-1" style="color:#d71920">Administration</div><h3 class="fw-bold mb-0">Document Approval Queue</h3></div>
+<div class="card content-card p-3"><div class="table-responsive"><table class="table table-hover align-middle">
+<thead class="table-light"><tr><th>Company</th><th>Document</th><th>Department(s)</th><th>Submitted By</th><th>Submitted At</th><th>Status</th><th>Action</th></tr></thead><tbody>
+{% for doc in documents %}<tr><td>{{ doc.company.display_name }}</td><td class="fw-semibold">{{ doc.name }}</td><td>{% for d in doc.departments.all %}<div>{{ d.name }}</div>{% endfor %}</td><td>{{ doc.submitted_by.get_full_name|default:doc.submitted_by.cif_number }}</td><td>{{ doc.submitted_at|date:"d M Y H:i" }}</td><td>{{ doc.get_workflow_status_display }}</td><td><a href="{% url 'document_review' doc.pk %}">Review</a></td></tr>
+{% empty %}<tr><td colspan="7" class="text-center py-5 muted">No documents are waiting for review.</td></tr>{% endfor %}
+</tbody></table></div>{% include "includes/pagination.html" %}</div>
+{% endblock %}

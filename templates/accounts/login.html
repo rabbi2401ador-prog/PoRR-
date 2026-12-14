@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Sign in | PoRR{% endblock %}
+{% block extra_head %}
+<style>
+.login-stage { min-height:calc(100vh - 105px); display:grid; place-items:center; padding:24px 0; }
+.login-shell { width:min(100%,1050px); min-height:590px; display:grid; grid-template-columns: .92fr 1.08fr; overflow:hidden; border:1px solid rgba(255,255,255,.8); border-radius:26px; background:rgba(255,255,255,.76); box-shadow:0 22px 70px rgba(37,51,78,.12); backdrop-filter:blur(18px); }
+.login-brand-panel { position:relative; padding:48px; color:#fff; background:linear-gradient(145deg,#ef2028 0%,#d71920 58%,#b9131b 100%); overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; }
+.login-brand-panel:before,.login-brand-panel:after { content:""; position:absolute; border-radius:50%; background:rgba(255,255,255,.10); }
+.login-brand-panel:before { width:360px;height:360px;right:-150px;top:-120px; }
+.login-brand-panel:after { width:260px;height:260px;left:-120px;bottom:-120px; }
+.login-brand-content { position:relative; z-index:1; }
+.login-brand-panel { isolation:isolate; }
+.login-brand-title { position:absolute; z-index:2; top:50%; left:50%; transform:translate(-50%,-50%); width:calc(100% - 96px); margin:0; text-align:center; line-height:1.18; }
+.login-logo { width:112px;height:112px;object-fit:contain;border-radius:50%;background:#fff;padding:5px;box-shadow:0 10px 30px rgba(80,0,0,.16); }
+.login-form-panel { padding:58px 64px; display:flex; flex-direction:column; justify-content:center; background:rgba(255,255,255,.88); }
+.eyebrow { color:#d71920; font-size:11px; font-weight:800; letter-spacing:1.7px; text-transform:uppercase; }
+.login-input { min-height:50px; padding:12px 15px; border:1px solid #e1e6ee; border-radius:12px; background:#fbfcfe; }
+.login-input:focus { background:#fff; }
+.form-label { font-size:13px; font-weight:700; color:#344054; margin-bottom:8px; }
+.login-submit { width:100%; min-height:50px; border-radius:12px; font-weight:700; letter-spacing:.2px; }
+.login-foot { color:#98a2b3; font-size:11px; }
+@media(max-width:767px) {
+ .login-shell { grid-template-columns:1fr; min-height:auto; }
+ .login-brand-panel { padding:28px; min-height:260px; }
+ .login-brand-title { width:calc(100% - 56px); font-size:2rem; }
+ .login-logo { width:70px;height:70px; }
+ .login-form-panel { padding:34px 26px; }
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="login-stage">
+  <div class="login-shell">
+    <section class="login-brand-panel">
+      <div class="login-brand-content">
+        <img src="/static/images/idlc-logo.png" class="login-logo mb-4" alt="IDLC logo">
+        <div class="text-uppercase fw-bold small mb-2" style="letter-spacing:2px;opacity:.82">IDLC Group</div>
+      </div>
+      <h1 class="display-6 fw-bold login-brand-title">Policy Risk<br>Register</h1>
+      <div class="login-brand-content small" style="opacity:.78">Secure internal access · Authorized employees only</div>
+    </section>
+    <section class="login-form-panel">
+      <div class="mb-4">
+        <div class="eyebrow mb-2">Welcome back</div>
+        <h2 class="fw-bold mb-2" style="color:#202938">Sign in to PoRR</h2>
+        <p class="muted mb-0 small">Use your Employee CIF Number and password to continue.</p>
+      </div>
+      {% if form.non_field_errors %}<div class="alert alert-danger rounded-3 small">{{ form.non_field_errors }}</div>{% endif %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label" for="{{ form.cif_number.id_for_label }}">Employee CIF Number</label>
+          {{ form.cif_number }}
+          {% for error in form.cif_number.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="{{ form.password.id_for_label }}">Password</label>
+          <div class="position-relative">
+            {{ form.password }}
+            <button type="button" id="togglePassword" class="btn btn-sm position-absolute top-50 end-0 translate-middle-y me-2 text-secondary" aria-label="Show password">Show</button>
+          </div>
+          {% for error in form.password.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="d-flex justify-content-end mb-4"><a href="#" class="small text-decoration-none" style="color:#d71920" data-alert="Please contact your PoRR Administrator for password reset in this development build.">Forgot password?</a></div>
+        <button type="submit" class="btn btn-idlc login-submit">Sign In <span class="ms-1">→</span></button>
+      </form>
+      <div class="login-foot text-center mt-4">© IDLC · Policy Risk Register</div>
+    </section>
+  </div>
+</div>
+<script src="{% static 'js/pages/accounts-login.js' %}"></script>
+{% endblock %}

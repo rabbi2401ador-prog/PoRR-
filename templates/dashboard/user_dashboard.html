@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}User Dashboard | PoRR{% endblock %}
+{% block content %}
+
+<style>
+.dash-title{font-size:1.65rem;font-weight:750;color:#202938}.eyebrow{font-size:.72rem;letter-spacing:1.2px;color:#d71920;font-weight:700}
+.stat-card,.panel,.company-card{background:#fff;border:1px solid #e6eaf0;border-radius:15px;padding:18px;box-shadow:0 3px 12px rgba(28,39,60,.035)}
+.stat-number{font-size:1.8rem;font-weight:750;line-height:1.2}.muted{color:#687386}
+.bar-track{height:13px;background:#eef1f5;border-radius:10px;overflow:hidden;display:flex;min-width:120px}
+.bar-valid{background:#16845b;height:100%}.bar-expired{background:#e56a70;height:100%}
+.company-card{display:block;color:inherit;text-decoration:none;transition:.18s}.company-card:hover{border-color:#ed1c24;transform:translateY(-2px);color:inherit}
+.pie{width:176px;height:176px;border-radius:50%;background:conic-gradient(#16845b 0 {{ pie_valid|default:0 }}%,#e56a70 {{ pie_valid|default:0 }}% 100%);position:relative}
+.pie:after{content:"";position:absolute;inset:28px;background:white;border-radius:50%}
+.table thead th{font-size:.76rem;color:#596579;white-space:nowrap}.table td{font-size:.82rem;vertical-align:middle}
+</style>
+
+<div class="mb-3"><div class="eyebrow">MY WORKSPACE</div><h2 class="dash-title mb-1">Policy Risk Register</h2><div class="muted small">Your assigned company and department document position.</div></div>
+<div class="panel mb-3">
+ <div class="row align-items-center g-3">
+  <div class="col-lg-5"><div class="small muted">{{ company.display_name }}</div><div class="fw-bold fs-5">{{ department.name }}</div></div>
+  <div class="col-4 col-lg-2"><div class="stat-number">{{ counts.total }}</div><div class="small muted">Total documents</div></div>
+  <div class="col-4 col-lg-2"><div class="stat-number text-success">{{ counts.valid }}</div><div class="small muted">Valid · {{ counts.valid_pct }}%</div></div>
+  <div class="col-4 col-lg-2"><div class="stat-number text-danger">{{ counts.expired }}</div><div class="small muted">Expired · {{ counts.expired_pct }}%</div></div>
+ </div>
+ {% if counts.not_set %}<div class="small text-warning mt-2">{{ counts.not_set }} approved document(s) have no validity date.</div>{% endif %}
+ {% if counts.na %}<div class="small text-secondary mt-1">{{ counts.na }} document(s) have N/A validity.</div>{% endif %}
+</div>
+<div class="row g-3 mb-3">
+ <div class="col-lg-8"><div class="panel h-100"><h5 class="fw-bold">Document Category Status</h5><div class="small muted mb-3">Valid and expired documents by category</div>
+ {% for item in categories %}<div class="d-flex align-items-center gap-3 mb-3"><div style="width:155px" class="small fw-semibold">{{ item.label }}</div><div class="flex-grow-1"><div class="bar-track"><div class="bar-valid" style="width:{{ item.valid_width }}%"></div><div class="bar-expired" style="width:{{ item.expired_width }}%"></div></div></div><div class="small fw-bold" style="min-width:35px">{{ item.total }}</div><div class="small text-success">{{ item.valid }}</div><div class="small text-danger">{{ item.expired }}</div></div>{% endfor %}
+ <div class="small muted">Numbers shown: total · valid · expired.</div></div></div>
+ <div class="col-lg-4"><div class="panel h-100"><h5 class="fw-bold">Overall Validity</h5><div class="d-flex align-items-center justify-content-center gap-3 py-3"><div class="pie" style="background:conic-gradient(#16845b 0 {{ counts.valid_pct }}%,#e56a70 {{ counts.valid_pct }}% 100%)"></div></div><div class="d-flex justify-content-center gap-4"><span class="small text-success fw-semibold">● Valid {{ counts.valid_pct }}%</span><span class="small text-danger fw-semibold">● Expired {{ counts.expired_pct }}%</span></div></div></div>
+</div>
+<div class="panel"><div class="d-flex justify-content-between align-items-center mb-3"><div><h5 class="fw-bold mb-1">Department Document List</h5><div class="small muted">Approved documents linked to your department.</div></div><a href="{% url 'document_list' %}" class="btn btn-sm btn-outline-secondary">View Register</a></div>
+<div class="table-responsive"><table class="table table-hover"><thead><tr><th>SL</th><th>Company</th><th>Department</th><th>Document Name</th><th>Approval Date</th><th>Validity Date</th><th>Status</th></tr></thead><tbody>
+{% for doc in documents %}<tr><td>{{ forloop.counter }}</td><td>{{ company.display_name }}</td><td>{{ department.name }}</td><td class="fw-semibold">{{ doc.name }}</td><td>{{ doc.approval_date|date:"d M Y"|default:"—" }}</td><td>{{ doc.validity_date|date:"d M Y"|default:"—" }}</td><td>{% if doc.validity_status == "VALID" %}<span class="badge text-bg-success">Valid</span>{% elif doc.validity_status == "EXPIRED" %}<span class="badge text-bg-danger">Expired</span>{% else %}<span class="badge text-bg-warning">Not set</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7" class="text-center muted py-5">No approved documents are available for this department yet.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,14 @@
+PoRR UORM Report Page UI Update v1.1.4
+
+পরিবর্তন:
+1. Document Type (Multiple) এবং Document Status (Multiple) label-এ Multiple-এর M বড় হাতের করা হয়েছে।
+2. Report filter-এর চারটি field desktop view-তে একই row-তে দেখানোর জন্য compact 4-column grid করা হয়েছে।
+3. Summary cards (Total Documents, Valid Documents, Expired Documents, Expired Percentage, N/A Documents) desktop view-তে একই row-তে দেখানো হবে।
+4. ছোট screen-এ responsive layout রাখা হয়েছে: tablet-এ 2/3 column এবং mobile-এ stacked layout।
+5. Filter field-এর height, font size এবং padding কমানো হয়েছে যাতে report page-এ বেশি জায়গা পাওয়া যায়।
+
+Installation:
+- Project backup নিন।
+- ZIP extract করে একই folder structure অনুযায়ী templates/dashboard/reports.html replace করুন।
+- Database migration প্রয়োজন নেই।
+- Server restart করে UORM account দিয়ে Report Download page পরীক্ষা করুন।

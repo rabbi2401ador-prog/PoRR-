@@ -1,0 +1,58 @@
+# Continuous integration for PoRR: every push and pull request must pass these checks.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: System packages for mysqlclient
+        run: sudo apt-get update && sudo apt-get install -y pkg-config default-libmysqlclient-dev
+
+      - name: Install locked, hash-verified dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --require-hashes -r requirements.lock
+
+      - name: Production-like configuration (throw-away secrets)
+        run: |
+          echo "DJANGO_DEBUG=False" >> "$GITHUB_ENV"
+          echo "DJANGO_SECRET_KEY=$(python -c 'import secrets; print(secrets.token_urlsafe(50))')" >> "$GITHUB_ENV"
+          echo "PORR_ATTACHMENT_ENCRYPTION_KEY=$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')" >> "$GITHUB_ENV"
+          echo "DJANGO_HTTPS=True" >> "$GITHUB_ENV"
+          echo "DJANGO_ALLOWED_HOSTS=porr.example.invalid" >> "$GITHUB_ENV"
+          echo "DJANGO_CSRF_TRUSTED_ORIGINS=https://porr.example.invalid" >> "$GITHUB_ENV"
+
+      - name: Django deployment checks
+        run: python manage.py check --deploy --fail-level ERROR
+
+      - name: No missing migrations
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Test suite
+        env:
+          DJANGO_DEBUG: "True"   # tests run with the test runner's own settings
+        run: python manage.py test --noinput
+
+      - name: Dependency vulnerability audit
+        run: |
+          python -m pip install pip-audit
+          pip-audit --no-deps --disable-pip -r requirements.lock
+
+      - name: Static security scan (Bandit)
+        run: |
+          python -m pip install bandit
+          bandit -q -r accounts audit dashboard documents organization porr_project -x "*/migrations/*,*/tests.py" -ll

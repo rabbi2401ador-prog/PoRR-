@@ -1,0 +1,25 @@
+PoRR User Registration Fix – Division Head v1.0.2
+
+এই Patch-এ User Registration form আগের layout-এ ফিরিয়ে আনা হয়েছে।
+- Registration form থেকে Division select field সরানো হয়েছে।
+- Role dropdown-এ Division Head role থাকবে।
+- Company select করলে Department dropdown AJAX দিয়ে load হবে।
+- Department loading JavaScript-এর syntax issue ঠিক করা হয়েছে।
+- Division Head User প্রথমে Company দিয়ে create হবে; Department বাধ্যতামূলক নয়।
+- User Management-এ Division Head-এর পাশে Assign Division / Change Division action থাকবে।
+- Admin ওই আলাদা screen থেকে ঠিক একটি Division assign করবে।
+- Division Head assignment save হলে Company Division থেকে sync হবে এবং Department খালি থাকবে।
+
+Installation:
+1. বর্তমান project folder-এর backup নিন।
+2. ZIP extract করে folder structure বজায় রেখে files replace করুন।
+3. এই patch-এর জন্য নতুন migration নেই।
+4. Virtual environment active রেখে চালান:
+   python manage.py check
+   python manage.py test
+   python manage.py runserver
+5. User Registration-এ Company select করে Department dropdown পরীক্ষা করুন।
+6. Division Head role দিয়ে user create করুন।
+7. User Management থেকে Assign Division নির্বাচন করে একটি Division assign করুন।
+
+এই patch database, .env, uploaded files বা virtual environment পরিবর্তন করে না।

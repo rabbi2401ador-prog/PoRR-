@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}BORG/SORG Management | PoRR{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+ <div><div class="small text-uppercase fw-bold text-danger">Organization Management</div><h3 class="fw-bold mb-1">BORG/SORG Management</h3><div class="text-secondary small">Manage BORG/SORG units and their current Department mapping.</div></div>
+ <a class="btn btn-idlc" href="{% url 'division_create' %}">＋ Add BORG/SORG</a>
+</div>
+<div class="card content-card p-3"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+<thead><tr><th>Company</th><th>BORG/SORG</th><th>Code</th><th>Departments</th><th>Status</th><th>Action</th></tr></thead><tbody>
+{% for division in divisions %}
+<tr><td>{{ division.company.name }}</td><td class="fw-semibold">{{ division.name }}</td><td>{{ division.code|default:"—" }}</td>
+<td>{% for dept in division.departments.all %}<span class="badge text-bg-light me-1">{{ dept.name }}</span>{% empty %}<span class="text-secondary">No departments mapped</span>{% endfor %}</td>
+<td>{% if division.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}</td>
+<td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{% url 'division_edit' division.pk %}">Edit / Mapping</a>
+<form class="d-inline" method="post" action="{% url 'division_toggle_status' division.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">{% if division.is_active %}Deactivate{% else %}Activate{% endif %}</button></form></td></tr>
+{% empty %}<tr><td colspan="6" class="text-center text-secondary py-5">No BORG/SORG units created yet.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

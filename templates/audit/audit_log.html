@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Audit Log | PoRR{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <div class="small text-uppercase fw-bold mb-1" style="color:#d71920">Administration</div>
+  <h3 class="fw-bold mb-0">Audit Log</h3>
+  <div class="muted small">Every sign-in, user, permission and document action. Records are permanent and cannot be edited or deleted.</div>
+</div>
+
+<div class="card content-card p-4 mb-3">
+  <form method="get" class="row g-3 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label small fw-bold">Action</label>
+      <select name="action" class="form-select">
+        <option value="">All actions</option>
+        {% for value, label in action_choices %}<option value="{{ value }}" {% if selected_action == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-bold">User CIF</label>
+      <input name="actor" value="{{ actor }}" class="form-control" maxlength="20">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-bold">Object ID</label>
+      <input name="object" value="{{ object_q }}" class="form-control" maxlength="40" placeholder="e.g. document no.">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-bold">From</label>
+      <input type="date" name="from" value="{{ date_from|date:'Y-m-d' }}" class="form-control">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-bold">To</label>
+      <input type="date" name="to" value="{{ date_to|date:'Y-m-d' }}" class="form-control">
+    </div>
+    <div class="col-md-1 d-grid"><button class="btn btn-danger">Filter</button></div>
+  </form>
+</div>
+
+<div class="card content-card p-3">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle small">
+      <thead class="table-light">
+        <tr><th>When</th><th>User</th><th>Action</th><th>Object</th><th>Details</th><th>IP address</th></tr>
+      </thead>
+      <tbody>
+      {% for e in events %}
+        <tr>
+          <td class="text-nowrap">{{ e.created_at|date:"d M Y H:i:s" }}</td>
+          <td class="text-nowrap">{{ e.actor_cif|default:"—" }}<div class="muted">{{ e.actor_role }}</div></td>
+          <td class="text-nowrap fw-semibold">{{ e.get_action_display }}</td>
+          <td>{{ e.object_type }} {{ e.object_id }}<div class="muted">{{ e.object_repr }}</div></td>
+          <td>
+            {% if e.description %}<div>{{ e.description }}</div>{% endif %}
+            {% for field, change in e.changes.items %}
+              <div class="muted"><strong>{{ field }}</strong>:
+                {% if change.before is not None or change.after is not None %}{{ change.before|default:"—" }} → {{ change.after|default:"—" }}{% else %}{{ change }}{% endif %}
+              </div>
+            {% endfor %}
+          </td>
+          <td class="text-nowrap">{{ e.ip_address|default:"—" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="text-center py-5 muted">No audit events match these filters.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "includes/pagination.html" %}
+</div>
+{% endblock %}

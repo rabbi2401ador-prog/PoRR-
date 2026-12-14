@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Set up two-factor sign-in | PoRR{% endblock %}
+{% block content %}
+<div class="card content-card p-4 mt-4 mx-auto" style="max-width:640px">
+  <div class="small text-uppercase fw-bold mb-1" style="color:#d71920">Account security</div>
+  <h4 class="fw-bold mb-2">Set up two-factor sign-in</h4>
+  <p class="muted">Your role can approve documents and manage users, so a code from an authenticator app is required in addition to your password.</p>
+  <ol class="small mb-3">
+    <li>Open an authenticator app on your phone (for example Microsoft Authenticator or Google Authenticator).</li>
+    <li>Add an account and scan this QR code — or type the key below.</li>
+    <li>Enter the 6-digit code the app shows.</li>
+  </ol>
+  <div class="text-center mb-3">
+    <img src="{{ qr_data_uri }}" alt="QR code for your authenticator app" width="200" height="200">
+    <div class="small muted mt-2">Key: <code>{{ manual_key }}</code></div>
+  </div>
+  <form method="post" class="mx-auto" style="max-width:280px">{% csrf_token %}
+    {{ form.token.label_tag }} {{ form.token }}
+    {% for error in form.token.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+    <button class="btn btn-danger w-100 mt-3" type="submit">Confirm and continue</button>
+  </form>
+  <form method="post" action="{% url 'logout' %}" class="text-center mt-3">{% csrf_token %}<button class="btn btn-link btn-sm text-muted" type="submit">Sign out</button></form>
+</div>
+{% endblock %}

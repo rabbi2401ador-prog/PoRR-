@@ -1,0 +1,37 @@
+PoRR v1.1.3 – Local Update Notes
+
+এই Patch-এ:
+1. Report column: Aging Status (Days)
+2. N/A validity mode
+3. Encrypted attachment storage (Fernet)
+4. Existing attachment encryption management command
+5. In-app expiry notifications for UORM and Division Head
+6. Multiple report filters
+7. Local Change Password
+8. UORM On-Off / Common Department selection
+
+প্রথমবার setup:
+1. requirements install:
+   pip install -r requirements.txt
+2. Fernet key তৈরি:
+   python manage.py generate_attachment_key
+3. Command-এর output কপি করে .env-এ PORR_ATTACHMENT_ENCRYPTION_KEY= এর পাশে বসান।
+4. Database migration:
+   python manage.py migrate
+5. আগে থেকে থাকা PDF-গুলো Encrypt:
+   python manage.py encrypt_existing_attachments
+6. Expiry notification job manual test:
+   python manage.py send_expiry_notifications
+
+প্রতিদিন Windows Task Scheduler-এ চালানোর জন্য:
+Program: <project>\.venv\Scripts\python.exe
+Arguments: manage.py send_expiry_notifications
+Start in: <project root>
+Trigger: Daily, e.g. 08:00 AM
+
+Security:
+- Fernet key আলাদা secure backup-এ রাখুন; source ZIP বা Git-এ রাখবেন না।
+- Key হারালে encrypted attachment আর decrypt করা যাবে না।
+- .env, db.sqlite3, storage এবং .venv source patch/share ZIP-এ অন্তর্ভুক্ত করবেন না।
+- পুরোনো attachment encrypt command চালানোর আগে storage এবং database backup নিন।
+- Email password reset এখনো এই release-এ যুক্ত করা হয়নি; local Change Password আছে।

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Review Document | PoRR{% endblock %}
+{% block content %}
+<div class="mb-4"><div class="small text-uppercase fw-bold mb-1" style="color:#d71920">Administration</div><h3 class="fw-bold mb-0">Review Document</h3></div>
+<div class="card content-card p-4">
+  <div class="row g-3">
+    <div class="col-md-6"><div class="muted small">Company</div><div class="fw-semibold">{{ document.company.name }}</div></div>
+    <div class="col-md-6"><div class="muted small">Department(s)</div><div class="fw-semibold">{% for d in document.departments.all %}{{ d.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</div></div>
+    <div class="col-md-6"><div class="muted small">Document Name</div><div class="fw-semibold">{{ document.name }}</div></div>
+    <div class="col-md-6"><div class="muted small">Document Type</div><div class="fw-semibold">{{ document.get_document_type_display }}</div></div>
+    <div class="col-md-6"><div class="muted small">Version</div>{{ document.version_number|default:"—" }}</div>
+    <div class="col-md-6"><div class="muted small">Policy Owner</div>{{ document.policy_owner }}</div>
+    <div class="col-md-6"><div class="muted small">Final Approval Authority</div>{{ document.final_approval_authority }}</div>
+    <div class="col-md-6"><div class="muted small">Approval Date</div>{{ document.approval_date|date:"d M Y"|default:"Not provided" }}</div>
+    <div class="col-md-6"><div class="muted small">Validity Date</div>{{ document.validity_date|date:"d M Y"|default:"Not provided" }}</div>
+  </div>
+  <hr><h6 class="fw-bold">Attachments</h6>
+  {% for attachment in document.attachments.all %}<div class="mb-2"><a href="{% url 'attachment_view' attachment.pk %}" target="_blank" rel="noopener noreferrer" title="Open in a new tab">{{ attachment.original_name }}</a> <a href="{% url 'attachment_download' attachment.pk %}" class="small ms-2" title="Save a copy">Download</a> <span class="muted small">({{ attachment.size_bytes|filesizeformat }})</span></div>{% empty %}<p class="text-danger">No attachment found.</p>{% endfor %}
+  {% if document.rejection_reason %}<div class="alert alert-warning mt-3"><strong>Previous rejection reason:</strong> {{ document.rejection_reason }}</div>{% endif %}
+  {% if review_block_reason %}
+  <div class="alert alert-secondary mt-4 mb-0">{{ review_block_reason }}</div>
+  {% else %}
+  <div class="d-flex flex-wrap gap-3 mt-4">
+    <form method="post" action="{% url 'document_approve' document.pk %}">{% csrf_token %}<input type="hidden" name="review_version" value="{{ review_version }}"><button class="btn btn-success">Approve Document</button></form>
+    <form method="post" action="{% url 'document_reject' document.pk %}" class="d-flex flex-grow-1 gap-2">{% csrf_token %}<input type="hidden" name="review_version" value="{{ review_version }}"><input class="form-control" name="rejection_reason" placeholder="Mandatory rejection reason" required><button class="btn btn-outline-danger">Reject</button></form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+# --- Secrets and configuration ---
+.env
+.env.*
+!.env.example
+DEV_CREDENTIALS.md
+*.key
+*.pem
+
+# --- Data: never commit databases or uploaded documents ---
+db.sqlite3
+*.sqlite3
+*.sqlite3-journal
+storage/
+media/
+
+# --- Python environments and build artefacts ---
+.venv/
+.venv*/
+venv/
+__pycache__/
+*.py[cod]
+staticfiles/
+dist/
+
+# --- Logs, cache and backups ---
+.cache/
+logs/
+*.log
+backups/
+*.bak
+
+# --- Editor / OS ---
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

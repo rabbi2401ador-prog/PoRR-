@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Upload too large | PoRR{% endblock %}
+{% block content %}
+<div class="card content-card p-4 mt-4" style="max-width:640px">
+  <div class="small text-uppercase fw-bold mb-1" style="color:#d71920">Upload refused</div>
+  <h4 class="fw-bold">The files are too large</h4>
+  <p class="muted mb-4">
+    The upload was larger than {{ limit_mb }} MB and was not accepted. A document may have at most
+    two PDF attachments with a combined size of 25 MB. Please reduce the file size (for example,
+    "Save as reduced size PDF") and try again.
+  </p>
+  <a href="#" data-history-back class="btn btn-outline-secondary">Go back</a>
+</div>
+{% endblock %}

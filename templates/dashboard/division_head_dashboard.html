@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}BORG/SORG Dashboard | PoRR{% endblock %}
+{% block content %}
+<style>
+.dh-title{font-size:1.65rem;font-weight:750;color:#202938}.dh-panel,.dh-card{background:#fff;border:1px solid #e6eaf0;border-radius:15px;padding:18px;box-shadow:0 3px 12px rgba(28,39,60,.035)}.dh-card{height:100%;min-height:132px;display:flex;flex-direction:column;justify-content:flex-start}.dh-card-label{font-size:.92rem;color:#687386;white-space:nowrap;line-height:1.3;min-height:24px}.dh-number{font-size:1.8rem;font-weight:750;line-height:1.25;margin-top:8px}.dh-card-foot{font-size:.82rem;color:#687386;min-height:20px;margin-top:5px}.muted{color:#687386}.bar{height:12px;background:#edf0f4;border-radius:10px;overflow:hidden;display:flex}.bar .v{background:#16845b}.bar .e{background:#e56a70}.table td,.table th{font-size:.82rem;vertical-align:middle}@media(max-width:575.98px){.dh-card{padding:13px;min-height:118px}.dh-card-label{font-size:.78rem}.dh-number{font-size:1.55rem}}
+</style>
+<div class="mb-3"><div class="small text-uppercase fw-bold text-danger">BORG/SORG OVERVIEW</div><h2 class="dh-title mb-1">{{ division.name }}</h2><div class="muted small">{{ company.display_name }} · Current BORG/SORG department mapping</div></div>
+<div class="row g-3 mb-3 align-items-stretch">
+<div class="col-6 col-xl-3"><div class="dh-card"><div class="dh-card-label">Total Documents</div><div class="dh-number">{{ counts.total }}</div><div class="dh-card-foot">&nbsp;</div></div></div>
+<div class="col-6 col-xl-3"><div class="dh-card"><div class="dh-card-label">Valid Documents</div><div class="dh-number text-success">{{ counts.valid }}</div><div class="dh-card-foot">{{ counts.valid_pct }}%</div></div></div>
+<div class="col-6 col-xl-3"><div class="dh-card"><div class="dh-card-label">Expired Documents</div><div class="dh-number text-danger">{{ counts.expired }}</div><div class="dh-card-foot">{{ counts.expired_pct }}%</div></div></div>
+<div class="col-6 col-xl-3"><div class="dh-card"><div class="dh-card-label">Expire Date N/A</div><div class="dh-number text-secondary">{{ counts.na }}</div><div class="dh-card-foot">&nbsp;</div></div></div>
+</div>
+<div class="dh-panel mb-3"><h5 class="fw-bold mb-3">Department/Unit Wise Overview</h5><div class="table-responsive"><table class="table table-hover"><thead><tr><th>Department/Unit</th><th>Total</th><th>Valid</th><th>Expired</th><th>Expired %</th></tr></thead><tbody>
+{% for row in departments %}<tr><td class="fw-semibold">{{ row.department.name }}</td><td>{{ row.total }}</td><td class="text-success">{{ row.valid }}</td><td class="text-danger">{{ row.expired }}</td><td>{{ row.expired_pct }}%</td></tr>{% empty %}<tr><td colspan="5" class="text-center text-secondary py-4">No active Units are currently mapped to this BORG/SORG.</td></tr>{% endfor %}
+</tbody></table></div></div>
+<div class="dh-panel"><div class="d-flex justify-content-between align-items-center mb-3"><div><h5 class="fw-bold mb-1">Document-wise Details</h5><div class="small muted">Documents from Units currently mapped to your BORG/SORG.</div></div><a class="btn btn-sm btn-outline-primary" href="{% url 'report_download' %}">Reports & Downloads</a></div>
+<div class="table-responsive"><table class="table table-hover"><thead><tr><th>SL</th><th>Department</th><th>Document Name</th><th>Document Type</th><th>Approval Date</th><th>Expiry Date</th><th>Status</th></tr></thead><tbody>
+{% for row in documents %}{% with doc=row.document %}<tr><td>{{ forloop.counter }}</td><td>{% if row.department %}{{ row.department.name }} ({{ row.department.code }}){% else %}—{% endif %}</td><td class="fw-semibold">{{ doc.name }}</td><td>{{ doc.get_document_type_display }}</td><td>{{ doc.approval_date|date:"d M Y"|default:"—" }}</td><td>{{ doc.validity_date|date:"d M Y"|default:"—" }}</td><td>{% if doc.validity_status == "VALID" %}<span class="badge text-bg-success">Valid</span>{% elif doc.validity_status == "EXPIRED" %}<span class="badge text-bg-danger">Expired</span>{% elif doc.validity_status == "NA" %}<span class="badge text-bg-secondary">N/A</span>{% else %}<span class="badge text-bg-warning">Not Set</span>{% endif %}</td></tr>{% endwith %}
+{% empty %}<tr><td colspan="7" class="text-center text-secondary py-4">No approved documents found.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Role & Permission Management | PoRR{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h3 class="fw-bold mb-1">Role &amp; Permission Management</h3>
+    <div class="muted">Configure read-only document visibility and report download access.</div>
+  </div>
+  <a href="{% url 'user_list' %}" class="btn btn-outline-secondary">Back to User Management</a>
+</div>
+<form method="post">
+  {% csrf_token %}
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <div class="content-card p-4 h-100">
+        <h5 class="fw-bold">Team ERM</h5>
+        <p class="muted small">Global read-only access across all active companies and departments.</p>
+        <div class="form-check form-switch mb-3">
+          <input class="form-check-input" type="checkbox" role="switch" name="team_erm_global_read" id="teamRead" {% if settings_obj.team_erm_global_read %}checked{% endif %}>
+          <label class="form-check-label" for="teamRead">View all companies and departments</label>
+        </div>
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" role="switch" name="team_erm_report_download" id="teamReport" {% if settings_obj.team_erm_report_download %}checked{% endif %}>
+          <label class="form-check-label" for="teamReport">Download reports (PDF, Excel, PNG)</label>
+        </div>
+        <div class="alert alert-light border small mt-3 mb-0">Add, edit, approval, delete and discontinue permissions are always disabled for Team ERM.</div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="content-card p-4 h-100">
+        <h5 class="fw-bold">BORG/SORG</h5>
+        <p class="muted small">By default, access is limited to the user's assigned BORG/SORG.</p>
+        <div class="form-check form-switch mb-3">
+          <input class="form-check-input" type="checkbox" role="switch" name="borg_sorg_global_read" id="borgRead" {% if settings_obj.borg_sorg_global_read %}checked{% endif %}>
+          <label class="form-check-label" for="borgRead">View all companies and departments (Global)</label>
+        </div>
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" role="switch" name="borg_sorg_report_download" id="borgReport" {% if settings_obj.borg_sorg_report_download %}checked{% endif %}>
+          <label class="form-check-label" for="borgReport">Download reports (PDF, Excel, PNG)</label>
+        </div>
+        <div class="alert alert-light border small mt-3 mb-0">When Global is OFF, BORG/SORG can view only departments mapped to their assigned BORG/SORG. Editing and approval remain disabled.</div>
+      </div>
+    </div>
+  </div>
+  <div class="d-flex justify-content-end mt-4">
+    <button type="submit" class="btn btn-idlc px-4">Save Permission Settings</button>
+  </div>
+</form>
+{% endblock %}

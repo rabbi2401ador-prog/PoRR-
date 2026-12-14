@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Discontinued Documents | PoRR{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div><div class="small text-uppercase fw-bold mb-1" style="color:#d71920">Document Management</div><h3 class="fw-bold mb-0">Discontinued Documents</h3><div class="muted small">Documents hidden from active registers and dashboards.</div></div>
+  <a class="btn btn-outline-secondary" href="{% url 'document_list' %}">Back to Document Register</a>
+</div>
+<div class="card content-card p-3">
+  <div class="table-responsive"><table class="table table-hover align-middle">
+    <thead class="table-light"><tr><th>SL</th><th>Company</th><th>Department(s)</th><th>Document Name</th><th>Type</th><th>Validity</th><th>Discontinued By</th><th>Discontinued On</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for doc in documents %}<tr>
+      <td>{{ page_obj.start_index|add:forloop.counter0 }}</td><td>{{ doc.company.display_name }}</td>
+      <td>{% for dept in doc.departments.all %}<div>{{ dept.name }}</div>{% endfor %}</td>
+      <td class="fw-semibold">{{ doc.name }}</td><td>{{ doc.get_document_type_display }}</td>
+      <td>{{ doc.get_validity_status_display|default:doc.validity_status }}</td>
+      <td>{{ doc.discontinued_by.get_full_name|default:doc.discontinued_by.cif_number }}</td>
+      <td>{{ doc.discontinued_at|date:"d M Y, h:i A" }}</td>
+      <td><form method="post" action="{% url 'toggle_discontinue' doc.pk %}" data-confirm="Continue this document and restore it to active dashboards?">{% csrf_token %}<button class="btn btn-sm btn-outline-success">Mark as Continue</button></form></td>
+    </tr>{% empty %}<tr><td colspan="9" class="text-center muted py-5">No discontinued documents.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% include "includes/pagination.html" %}
+</div>
+{% endblock %}

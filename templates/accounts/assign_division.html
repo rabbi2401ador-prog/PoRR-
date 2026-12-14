@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Assign BORG/SORG | PoRR{% endblock %}
+{% block content %}
+<div class="container-fluid px-0" style="max-width:760px">
+  <div class="mb-4">
+    <div class="small text-uppercase fw-bold" style="color:#d71920;letter-spacing:1px">PoRR Administration</div>
+    <h3 class="fw-bold mb-1">Assign BORG/SORG</h3>
+    <div class="muted small">Assign one BORG/SORG unit to this BORG/SORG account.</div>
+  </div>
+  <div class="card content-card p-4 p-lg-5">
+    <div class="mb-3">
+      <div class="small text-muted">User</div>
+      <div class="fw-semibold">{{ target_user.get_full_name|default:target_user.cif_number }}</div>
+      <div class="small text-muted">CIF: {{ target_user.cif_number }} · Company: {{ target_user.company.name|default:"Not assigned" }}</div>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <label class="form-label fw-semibold" for="{{ form.division.id_for_label }}">BORG/SORG</label>
+      {{ form.division }}
+      {% for error in form.division.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+      {% if form.non_field_errors %}<div class="alert alert-danger mt-2">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="d-flex justify-content-end gap-2 mt-4">
+        <a href="{% url 'user_list' %}" class="btn btn-light border rounded-pill px-4">Cancel</a>
+        <button type="submit" class="btn btn-idlc rounded-pill px-4">Save Assignment</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script src="{% static 'js/pages/accounts-assign-division.js' %}"></script>
+{% endblock %}

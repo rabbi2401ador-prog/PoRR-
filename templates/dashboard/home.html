@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | PoRR{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+  <div>
+    <div class="small text-uppercase fw-bold mb-1" style="color:#d71920;letter-spacing:1px">Workspace</div>
+    <h3 class="fw-bold mb-1">Policy Risk Register Dashboard</h3>
+    <p class="muted mb-0">{{ scope_label }}</p>
+  </div>
+  <span class="badge rounded-pill text-bg-light border px-3 py-2">{{ request.user.get_role_display }}</span>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card content-card p-3"><div class="muted small">Total Documents</div><div class="fs-2 fw-bold">—</div><div class="small muted">Awaiting document module</div></div></div>
+  <div class="col-md-3"><div class="card content-card p-3"><div class="muted small">Valid Documents</div><div class="fs-2 fw-bold text-success">—</div><div class="small muted">Awaiting document module</div></div></div>
+  <div class="col-md-3"><div class="card content-card p-3"><div class="muted small">Expired Documents</div><div class="fs-2 fw-bold text-danger">—</div><div class="small muted">Awaiting document module</div></div></div>
+  <div class="col-md-3"><div class="card content-card p-3"><div class="muted small">Pending Approval</div><div class="fs-2 fw-bold text-warning">—</div><div class="small muted">Awaiting approval module</div></div></div>
+</div>
+
+<div class="card content-card p-4 mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h5 class="fw-bold mb-1">Department Overview</h5>
+      <p class="muted small mb-0">Department-level document summary within your permitted access.</p>
+    </div>
+    <span class="badge rounded-pill text-bg-light border">Department Summary</span>
+  </div>
+  {% if request.user.role == "HOD" or request.user.role == "ADMIN" or request.user.role == "SUPER_ADMIN" %}
+    {% for company in companies %}
+      <div class="mb-3">
+        <div class="fw-semibold mb-2">{{ company.name }} <span class="small muted">({{ company.code }})</span></div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light"><tr><th>Department</th><th class="text-center">Total Documents</th><th class="text-center">Valid</th><th class="text-center">Expired</th></tr></thead>
+            <tbody>
+              {% for department in company.departments.all %}
+                <tr>
+                  <td class="fw-medium">{{ department.name }}</td>
+                  <td class="text-center">—</td><td class="text-center">—</td><td class="text-center">—</td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="4" class="text-center muted py-3">No departments configured.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light"><tr><th>Department</th><th class="text-center">Total Documents</th><th class="text-center">Valid</th><th class="text-center">Expired</th></tr></thead>
+        <tbody>
+          {% for department in departments %}
+          <tr><td class="fw-medium">{{ department.name }}</td><td class="text-center">—</td><td class="text-center">—</td><td class="text-center">—</td></tr>
+          {% empty %}
+          <tr><td colspan="4" class="text-center muted py-3">No department assigned to this account.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</div>
+
+<div class="card content-card p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h5 class="fw-bold mb-1">Document List</h5>
+      <p class="muted small mb-0">Approved documents available within your access scope.</p>
+    </div>
+    {% if request.user.role == "ADMIN" or request.user.role == "SUPER_ADMIN" %}
+      <span class="badge rounded-pill text-bg-light border">Admin document register will be enabled in Phase 2</span>
+    {% endif %}
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>SL</th><th>Document Name</th><th>Document Type</th><th>Version</th><th>Validity Date</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td colspan="6" class="text-center py-5">
+          <div class="mb-2" style="font-size:28px;color:#98a2b3">▤</div>
+          <div class="fw-semibold">No documents available yet</div>
+          <div class="small muted">The document register will appear here after Phase 2 is implemented.</div>
+        </td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

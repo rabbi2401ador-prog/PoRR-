@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Document Register | PoRR{% endblock %}
+{% block content %}
+<style>
+  .document-register-wrap { width: 100%; }
+  .document-register-table {
+    width: 100%;
+    min-width: 1420px;
+    table-layout: fixed;
+    margin-bottom: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .document-register-table thead th {
+    text-align: center !important;
+    vertical-align: middle !important;
+    white-space: normal;
+    overflow-wrap: normal;
+    word-break: normal;
+    line-height: 1.25;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 12px 8px !important;
+    letter-spacing: 0.1px;
+    height: 58px;
+    border-bottom: 1px solid #d8dee8;
+  }
+  .document-register-table tbody td {
+    vertical-align: middle !important;
+    padding: 11px 8px !important;
+    line-height: 1.35;
+    font-size: 14px;
+  }
+  .document-register-table .center-cell { text-align: center; }
+  .document-register-table .company-cell {
+    white-space: nowrap;
+    min-width: 105px;
+    font-weight: 600;
+  }
+  .document-register-table .department-cell {
+    text-align: left;
+    min-width: 230px;
+    overflow-wrap: anywhere;
+  }
+  .document-register-table .document-name-cell {
+    text-align: left;
+    overflow-wrap: anywhere;
+    font-weight: 600;
+  }
+  .document-register-table .status-valid {
+    color: #198754 !important;
+    font-weight: 700;
+  }
+  .document-register-table .status-expired {
+    color: #dc3545 !important;
+    font-weight: 700;
+  }
+  .document-register-table .status-na,
+  .document-register-table .status-other {
+    color: #64748b !important;
+    font-weight: 600;
+  }
+  .document-register-table .action-cell {
+    min-width: 190px;
+    white-space: nowrap;
+  }
+  .document-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .document-actions form { display: inline-flex; flex: 0 0 auto; margin: 0; }
+  .action-btn {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    min-height: 28px;
+    padding: 3px 8px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.1;
+    text-decoration: none !important;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .action-edit { color: #475569; background: #f8fafc; border-color: #dbe2ea; }
+  .action-review { color: #2457a6; background: #eff6ff; border-color: #cfe0fb; }
+  .action-discontinue { color: #c5303e; background: #fff5f5; border-color: #f1b8be; }
+
+  /* Checkbox dropdown filters for Team ERM */
+  .register-filter-panel { background:linear-gradient(135deg,#fff 0%,#fbfcfe 100%); border:1px solid #e6eaf1; border-radius:14px; padding:20px; margin-bottom:18px; box-shadow:0 4px 16px rgba(25,42,70,.045); }
+  .register-filter-heading { color:#26354d; font-size:17px; font-weight:750; margin:0 0 16px; }
+  .register-filter-field > label { display:block; color:#344054; font-size:14px; font-weight:700; margin-bottom:8px; }
+  .register-filter-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; align-items:start; }
+  .filter-dropdown { position:relative; width:100%; }
+  .filter-dropdown-trigger { width:100%; min-height:48px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 14px; border:1px solid #d5dce6; border-radius:10px; background:#fff; color:#344054; font-size:14px; text-align:left; transition:border-color .18s,box-shadow .18s; }
+  .filter-dropdown-trigger:hover,.filter-dropdown-trigger[aria-expanded="true"] { border-color:#d71920; box-shadow:0 0 0 3px rgba(215,25,32,.08); }
+  .filter-dropdown-trigger .filter-chevron { color:#667085; font-size:12px; }
+  .filter-dropdown-menu { display:none; position:absolute; z-index:1050; top:calc(100% + 7px); left:0; right:0; max-height:290px; overflow:auto; padding:9px; border:1px solid #e0e5ed; border-radius:11px; background:#fff; box-shadow:0 12px 28px rgba(16,24,40,.14); }
+  .filter-dropdown.is-open .filter-dropdown-menu { display:block; }
+  .filter-menu-tools { display:flex; justify-content:space-between; gap:10px; padding:2px 4px 8px; margin-bottom:5px; border-bottom:1px solid #eef1f5; }
+  .filter-menu-tools button { border:0; background:transparent; color:#c51f2a; font-size:12px; font-weight:700; padding:3px 2px; }
+  .filter-check-option { display:flex; align-items:center; gap:10px; padding:9px 8px; border-radius:7px; color:#344054; font-size:13px; line-height:1.35; cursor:pointer; margin:0; }
+  .filter-check-option:hover { background:#f7f8fb; }
+  .filter-check-option input { width:16px; height:16px; accent-color:#d71920; flex:0 0 auto; }
+  .filter-check-option[hidden] { display:none !important; }
+  .register-filter-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:18px; }
+  .register-filter-actions-inline { margin-top:0; padding-top:23px; }
+  .register-filter-actions .btn { min-height:42px; padding:8px 15px; border-radius:9px; font-size:13px; font-weight:650; white-space:nowrap; }
+  .register-filter-help { color:#778397; font-size:11px; margin-top:7px; line-height:1.4; min-height:30px; }
+  @media(max-width:900px) { .register-filter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media(max-width:600px) { .register-filter-grid { grid-template-columns:1fr; } .register-filter-actions .btn { flex:1 1 auto; } }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <div class="small text-uppercase fw-bold mb-1" style="color:#d71920">Document Management</div>
+    <h3 class="fw-bold mb-0">Document Register</h3>
+  </div>
+  {% if not is_team_erm_read_only and request.user.role != "DIVISION_HEAD" %}
+  <a class="btn btn-idlc" href="{% url 'document_create' %}">＋ Add New Document</a>
+  {% endif %}
+</div>
+
+<div class="card content-card p-3">
+  {% if show_register_filters %}
+  <section class="register-filter-panel" aria-label="Document Register filters">
+    <div class="register-filter-heading">Filter Documents</div>
+    <form method="get" class="" id="documentRegisterFilters">
+      {% if is_team_erm_read_only %}
+      <div class="register-filter-grid">
+        <div class="register-filter-field">
+          <label>Company</label>
+          <div class="filter-dropdown" data-filter-dropdown="company">
+            <button type="button" class="filter-dropdown-trigger" aria-expanded="false">
+              <span data-filter-summary="company">Select companies</span><span class="filter-chevron">▼</span>
+            </button>
+            <div class="filter-dropdown-menu">
+              <div class="filter-menu-tools"><button type="button" data-select-all="company">Select all</button><button type="button" data-clear="company">Clear</button></div>
+              {% for company in companies %}
+              <label class="filter-check-option"><input type="checkbox" name="company" value="{{ company.id }}" data-company-checkbox {% if company.id|stringformat:"s" in selected_company_ids %}checked{% endif %}><span>{{ company.display_name }}</span></label>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+        <div class="register-filter-field">
+          <label>Department</label>
+          <div class="filter-dropdown" data-filter-dropdown="department">
+            <button type="button" class="filter-dropdown-trigger" aria-expanded="false">
+              <span data-filter-summary="department">Select departments</span><span class="filter-chevron">▼</span>
+            </button>
+            <div class="filter-dropdown-menu">
+              <div class="filter-menu-tools"><button type="button" data-select-all="department">Select all</button><button type="button" data-clear="department">Clear</button></div>
+              {% for department in department_filter_options %}
+              <label class="filter-check-option" data-department-option data-company-id="{{ department.company_id }}"><input type="checkbox" name="department" value="{{ department.id }}" data-department-checkbox {% if department.id|stringformat:"s" in selected_department_ids %}checked{% endif %}><span>{{ department.label }}</span></label>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="register-filter-help">Company selection controls which departments are available.</div>
+        </div>
+        <div class="register-filter-field">
+          <label>Documents Status</label>
+          <div class="filter-dropdown" data-filter-dropdown="status">
+            <button type="button" class="filter-dropdown-trigger" aria-expanded="false">
+              <span data-filter-summary="status">Select statuses</span><span class="filter-chevron">▼</span>
+            </button>
+            <div class="filter-dropdown-menu">
+              <div class="filter-menu-tools"><button type="button" data-select-all="status">Select all</button><button type="button" data-clear="status">Clear</button></div>
+              {% for status in register_status_options %}
+              <label class="filter-check-option"><input type="checkbox" name="status" value="{{ status.value }}" data-status-checkbox {% if status.value in selected_statuses %}checked{% endif %}><span>{{ status.label }}</span></label>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="row g-3 align-items-end">
+        <div class="col-lg-4 col-md-6 register-filter-field">
+          <label for="registerCompany">Company</label>
+          <select name="company" id="registerCompany" class="form-select">
+            <option value="">All Companies</option>
+            {% for company in companies %}<option value="{{ company.id }}" {% if selected_company == company.id|stringformat:"s" %}selected{% endif %}>{{ company.display_name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-lg-4 col-md-6 register-filter-field">
+          <label for="registerDepartment">Department</label>
+          <select name="department" id="registerDepartment" class="form-select">
+            <option value="">All Departments</option>
+            {% for department in department_filter_options %}<option value="{{ department.id }}" data-company-id="{{ department.company_id }}" {% if selected_department == department.id|stringformat:"s" %}selected{% endif %}>{{ department.label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-lg-4 col-md-12">
+          <div class="register-filter-actions register-filter-actions-inline">
+            <button type="submit" class="btn btn-idlc">Apply Filters</button>
+            <a href="{% url 'document_list' %}" class="btn btn-outline-secondary">Reset</a>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+      {% if is_team_erm_read_only %}
+      <div class="register-filter-actions">
+        <button type="submit" class="btn btn-idlc">Apply Filters</button>
+        <a href="{% url 'document_list' %}" class="btn btn-outline-secondary">Reset</a>
+        <button type="submit" class="btn btn-outline-danger" formaction="{% url 'document_register_export_pdf' %}" formmethod="get">Download PDF</button>
+        <button type="submit" class="btn btn-outline-success" formaction="{% url 'document_register_export_excel' %}" formmethod="get">Download Excel</button>
+      </div>
+      {% endif %}
+    </form>
+  </section>
+  <script src="{% static 'js/pages/documents-document-list.js' %}" data-team-erm="{{ is_team_erm_read_only|yesno:'true,false' }}"></script>
+  {% endif %}
+  <div class="table-responsive document-register-wrap">
+    <table class="table table-hover align-middle document-register-table">
+      <colgroup>
+        <col style="width:55px">
+        <col style="width:115px">
+        <col style="width:245px">
+        <col style="width:185px">
+        <col style="width:145px">
+        <col style="width:115px">
+        <col style="width:115px">
+        <col style="width:115px">
+        <col style="width:135px">
+        {% if not is_team_erm_read_only %}<col style="width:205px">{% endif %}
+      </colgroup>
+      <thead class="table-light">
+        <tr>
+          <th>SL</th>
+          <th>Company</th>
+          <th>Department</th>
+          <th>Document<br>Name</th>
+          <th>Document<br>Type</th>
+          <th>Approval<br>Date</th>
+          <th>Validity<br>Date</th>
+          <th>Workflow<br>Status</th>
+          <th>Document<br>Status</th>
+          {% if not is_team_erm_read_only %}<th>Action</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+      {% for row in register_rows %}
+        {% with doc=row.doc dept=row.dept %}
+        <tr>
+          <td class="center-cell">{{ row.sl }}</td>
+          <td class="company-cell">{{ doc.company.display_name }}</td>
+          <td class="department-cell">{{ dept.display_name|default:"—" }}</td>
+          <td class="document-name-cell">{{ doc.name }}</td>
+          <td class="center-cell">{{ doc.get_document_type_display }}</td>
+          <td class="center-cell">{{ doc.approval_date|date:"d M Y"|default:"—" }}</td>
+          <td class="center-cell">{{ doc.validity_date|date:"d M Y"|default:"—" }}</td>
+          <td class="center-cell">{{ doc.get_workflow_status_display }}</td>
+          <td class="center-cell">
+            {% if doc.validity_status == "VALID" %}
+              <span class="status-valid">VALID</span>
+            {% elif doc.validity_status == "EXPIRED" %}
+              <span class="status-expired">EXPIRED</span>
+            {% elif doc.validity_status == "NA" %}
+              <span class="status-na">N/A</span>
+            {% elif doc.validity_status == "NOT_SET" %}
+              <span class="status-other">NOT SET</span>
+            {% else %}
+              <span class="status-other">{{ doc.validity_status }}</span>
+            {% endif %}
+          </td>
+          {% if not is_team_erm_read_only %}
+          <td class="action-cell">
+            <div class="document-actions">
+              {% if doc.submitted_by_id == request.user.id and doc.workflow_status != "APPROVED" or request.user.role == "ADMIN" or request.user.role == "SUPER_ADMIN" %}
+                <a class="action-btn action-edit" href="{% url 'document_edit' doc.pk %}">Edit</a>
+              {% endif %}
+              {% if request.user.role == "ADMIN" or request.user.role == "SUPER_ADMIN" %}
+                <a class="action-btn action-review" href="{% url 'document_review' doc.pk %}">Review</a>
+                {% if not doc.is_discontinued %}
+                  <form method="post" action="{% url 'toggle_discontinue' doc.pk %}" data-confirm="Discontinue this document? It will disappear from all assigned department dashboards.">
+                    {% csrf_token %}
+                    <button type="submit" class="action-btn action-discontinue">Discontinue</button>
+                  </form>
+                {% endif %}
+              {% endif %}
+            </div>
+          </td>
+          {% endif %}
+        </tr>
+        {% endwith %}
+      {% empty %}
+        <tr><td colspan="{% if is_team_erm_read_only %}9{% else %}10{% endif %}" class="text-center py-5 muted">No documents have been submitted yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "includes/pagination.html" %}
+</div>
+{% endblock %}
